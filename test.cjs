@@ -1,0 +1,6 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+const fn=vm.runInNewContext(fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('const $')[0]+';calculate')
+for(let [discount,expected] of [[0,100],[100,134],[200,200],[300,400],[400,null],[1000,null]])assert.equal(fn(10000,6000,discount).count,expected)
+assert.equal(fn(10000,11000,0).count,null)
+assert.equal(fn(105,0,100).after,94)
+console.log('8 checks passed')

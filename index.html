@@ -1,0 +1,34 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Discount break-even calculator · Basket Replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#153933;font:16px/1.5 system-ui}main{max-width:690px;margin:auto;padding:18px}
+header,section{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}header{font-size:14px}label{flex:1 1 115px;font-size:14px}
+input{width:100%;display:block;background:white;border:1px solid #abc2b8;padding:10px;font:inherit;font-size:18px;border-radius:8px;margin:5px 0}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;line-height:1.12}article{margin:12px 0;background:#113e37;color:white;padding:18px;border-radius:14px}
+strong{display:block;color:#c7f591;font-size:36px;line-height:1.2}a{color:#075c4d;font-weight:650}summary{cursor:pointer}small{display:block;margin:10px 0}
+</style>
+<main><header><b>◩ Basket Replay</b> <span>Free tool · USD</span></header>
+<h1>How many extra orders would cover your discount?</h1>
+<section><label>Price ($)<input type=number value=100 min=.01 max=1000000 step=.01 id=price></label><label>Cost per order ($)<input type=number value=60 min=0 max=1000000 step=.01 id=cost></label><label>Discount (%)<input type=number value=20 min=0 max=100 step=.1 id=discount></label></section>
+<article aria-live=polite><strong id=result></strong><span id=detail></span></article>
+<a id=full href="https://basket-replay-lab-a71c.lemoncoke07.workers.dev/?src=github" target=_blank rel=noopener>Test a sale on your order CSV for free ↗</a>
+<small>Include all variable costs. Assumes a fixed cost per order, the same basket mix and no change in shipping collected. Your numbers stay here.</small>
+<details><summary>Formula and free embed</summary><p>Compare a baseline of 100 orders with the smallest whole number of discounted orders that earns the same contribution. Divide original contribution by discounted contribution and round the order count up.</p>
+<p>Paste this into your blog or store to offer the calculator to readers.</p>
+<textarea readonly style="width:100%" rows=5 aria-label="Embed HTML" onclick="this.select()">&lt;iframe title="Discount break-even calculator" src="https://basket-replay-lab-a71c.lemoncoke07.workers.dev/widget" width="100%" height="610" loading="lazy" style="border:0"&gt;&lt;/iframe&gt;</textarea></details></main>
+<script>
+function calculate(p,c,d){
+ const profit=p-c,after=profit-Math.round(p*d/1000)
+ return {profit,after,count:profit>0&&after>0?Math.ceil(100*profit/after):null}
+}
+const $=id=>document.getElementById(id)
+function update(){
+ const fields=['price','cost','discount'].map($)
+ if(fields.some(x=>!x.value||!x.checkValidity())){$('result').textContent='Check inputs';$('detail').textContent='Enter valid dollar amounts and a discount between 0 and 100%.';return}
+ let {profit,after,count}=calculate(...fields.map((x,i)=>Math.round(+x.value*(i===2?10:100))))
+ $('result').textContent=profit<=0?'Check current costs':!count?'No break-even':'+'+(count-100).toLocaleString('en-US')+' orders'
+ $('detail').textContent=(count?count.toLocaleString('en-US')+' orders instead of 100. ':'Volume alone cannot fix this. ')+'Contribution per order goes from $'+(profit/100).toFixed(2)+' to $'+(after/100).toFixed(2)+'.'
+}
+if(location.pathname==='/widget')$('full').href='https://basket-replay-lab-a71c.lemoncoke07.workers.dev/?src=widget'
+document.addEventListener('input',update);update()
+</script></html>
